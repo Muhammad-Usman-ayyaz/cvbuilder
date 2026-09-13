@@ -23,5 +23,5 @@ export async function removeResume(id) {
     const response = await fetchApi(`/resumes/${id}`, {
         method: 'DELETE',
     });
-    return response.success;
+    return response?.success ?? true;
 }

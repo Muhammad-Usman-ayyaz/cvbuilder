@@ -25,6 +25,8 @@ export default function MyResumesPage() {
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
   const [pendingDuplicate, setPendingDuplicate] = useState(null); // { id, defaultTitle }
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('updated');
@@ -86,14 +88,10 @@ export default function MyResumesPage() {
 
   const handleOpen = (id) => navigate(`/resume-studio/${id}`);
 
-  // Opens the rename dialog instead of duplicating immediately, so the
-  // person can name the copy (e.g. "MERN — Frontend Focus") before it's
-  // created, rather than editing it after the fact.
   const handleDuplicateRequest = (id) => {
-    const source = resumes.find((r) => r.id === id);
     setPendingDuplicate({
       id,
-      defaultTitle: `Copy of ${source?.title || 'Untitled Resume'}`,
+      defaultTitle: '',
     });
   };
 
@@ -113,14 +111,24 @@ export default function MyResumesPage() {
   };
 
   const confirmDelete = async () => {
-    if (pendingDeleteId) await deleteResume(pendingDeleteId);
-    setPendingDeleteId(null);
+    if (!pendingDeleteId || isDeleting) return;
+    setIsDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteResume(pendingDeleteId);
+      setPendingDeleteId(null);
+    } catch (err) {
+      console.error('Failed to delete resume:', err);
+      setDeleteError(err.message || 'Could not delete this resume. Please try again.');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const pendingResume = resumes.find((r) => r.id === pendingDeleteId);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-6">
       <PageHeader
         title="My Resumes"
         description="Create, edit, and manage all your resume versions in one place."
@@ -189,15 +197,16 @@ export default function MyResumesPage() {
             </p>
           ) : (
             <motion.div
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
+              className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4"
               variants={staggerContainer}
               initial="hidden"
               animate="show"
             >
               <AnimatePresence mode="popLayout">
-                {visibleResumes.map((resume) => (
+                {visibleResumes.map((resume, index) => (
                   <ResumeCard
                     key={resume.id}
+                    index={index}
                     resume={resume}
                     atsScore={atsScores[resume.id]}
                     onOpen={handleOpen}
@@ -235,8 +244,15 @@ export default function MyResumesPage() {
           <DeleteConfirmDialog
             key="delete-dialog"
             resumeTitle={pendingResume.title}
-            onCancel={() => setPendingDeleteId(null)}
+            onCancel={() => {
+              if (!isDeleting) {
+                setPendingDeleteId(null);
+                setDeleteError('');
+              }
+            }}
             onConfirm={confirmDelete}
+            isDeleting={isDeleting}
+            error={deleteError}
           />
         )}
       </AnimatePresence>
@@ -326,7 +342,7 @@ function DuplicateResumeDialog({ defaultTitle, onCancel, onConfirm, isSubmitting
  * CreateResumeModal: no shared Modal/ConfirmDialog component exists yet,
  * so this stays self-contained rather than inventing a new shared one.
  */
-function DeleteConfirmDialog({ resumeTitle, onCancel, onConfirm }) {
+function DeleteConfirmDialog({ resumeTitle, onCancel, onConfirm, isDeleting, error }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <motion.div
@@ -335,7 +351,7 @@ function DeleteConfirmDialog({ resumeTitle, onCancel, onConfirm }) {
         animate="show"
         exit="exit"
         className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
-        onClick={onCancel}
+        onClick={isDeleting ? undefined : onCancel}
         aria-hidden="true"
       />
       <motion.div
@@ -361,12 +377,26 @@ function DeleteConfirmDialog({ resumeTitle, onCancel, onConfirm }) {
             </p>
           </div>
         </div>
+
+        {error && (
+          <p className="text-xs text-error mb-3 bg-error/10 p-2 rounded border border-error/20">
+            {error}
+          </p>
+        )}
+
         <div className="flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isDeleting}>
             Cancel
           </Button>
-          <Button type="button" variant="danger" size="sm" onClick={onConfirm}>
-            Delete
+          <Button type="button" variant="danger" size="sm" onClick={onConfirm} disabled={isDeleting}>
+            {isDeleting ? (
+              <span className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                <span>Deleting…</span>
+              </span>
+            ) : (
+              'Delete'
+            )}
           </Button>
         </div>
       </motion.div>

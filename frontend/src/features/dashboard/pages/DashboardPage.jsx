@@ -136,28 +136,14 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-300 max-w-7xl mx-auto pb-10">
       {/* Dashboard Hero / Welcome Area */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs relative overflow-hidden">
+      <div className="rounded-xl border border-border bg-card p-4 sm:px-5 sm:py-3 shadow-xs relative overflow-hidden">
         <div className="absolute -right-16 -top-16 w-72 h-72 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-primary select-none">
-              <span
-                className="material-symbols-outlined text-[16px]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                auto_awesome
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider">
-                Career Workspace
-              </span>
-            </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
+          <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
               {timeGreeting}, {displayName}
             </h2>
-            <p className="text-xs sm:text-sm text-text-secondary max-w-xl leading-relaxed">
-              Your career workspace is ready. Continue building your resumes, improve your ATS scores, and keep your profile up to date.
-            </p>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 self-start sm:self-center">
@@ -166,8 +152,8 @@ export default function DashboardPage() {
               onClick={openCreateResume}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:bg-primary-hover active:scale-[0.98] transition-all"
             >
-              <span className="material-symbols-outlined text-[18px]">add</span>
-              <span>New Resume</span>
+
+              <span>Build Resume</span>
             </button>
             <button
               type="button"
@@ -265,8 +251,8 @@ export default function DashboardPage() {
                     {completeness >= 100
                       ? 'Fully optimized'
                       : completeness >= 60
-                      ? "You're getting there"
-                      : 'Needs attention'}
+                        ? "You're getting there"
+                        : 'Needs attention'}
                   </span>
                 </div>
               </div>
@@ -357,13 +343,12 @@ export default function DashboardPage() {
                   </div>
                   {atsInsights.trend && (
                     <div className="text-right">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border flex items-center gap-0.5 ${
-                        atsInsights.trend.direction === 'up'
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                          : atsInsights.trend.direction === 'down'
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border flex items-center gap-0.5 ${atsInsights.trend.direction === 'up'
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        : atsInsights.trend.direction === 'down'
                           ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                           : 'bg-bg-main text-text-secondary border-border'
-                      }`}>
+                        }`}>
                         <span className="material-symbols-outlined text-[13px]">
                           {atsInsights.trend.direction === 'up' ? 'trending_up' : atsInsights.trend.direction === 'down' ? 'trending_down' : 'trending_flat'}
                         </span>
@@ -448,11 +433,10 @@ export default function DashboardPage() {
                     >
                       {/* Timeline Pip */}
                       <span
-                        className={`absolute -left-5 top-2.5 w-4 h-4 rounded-full flex items-center justify-center text-[10px] border ring-2 ring-card ${
-                          isAts
-                            ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30'
-                            : 'bg-primary/10 text-primary dark:text-primary-hover border-primary/30'
-                        }`}
+                        className={`absolute -left-5 top-2.5 w-4 h-4 rounded-full flex items-center justify-center text-[10px] border ring-2 ring-card ${isAts
+                          ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30'
+                          : 'bg-primary/10 text-primary dark:text-primary-hover border-primary/30'
+                          }`}
                       >
                         <span className="material-symbols-outlined text-[10px]">{item.icon}</span>
                       </span>

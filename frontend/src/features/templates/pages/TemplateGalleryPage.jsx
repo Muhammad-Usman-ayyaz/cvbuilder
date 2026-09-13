@@ -21,11 +21,12 @@ function formatDate(isoString) {
   });
 }
 
-function ImportedTemplateCard({ template, onDelete, isDeleting }) {
+function ImportedTemplateCard({ index = 0, template, onDelete, isDeleting }) {
+  const bgClass = index % 2 === 0 ? 'bg-card' : 'bg-primary/5';
   return (
     <motion.div
       variants={fadeSlideUp}
-      className="bg-card border border-border rounded-xl overflow-hidden shadow-xs hover:border-primary/40 transition-colors"
+      className={`border border-border rounded-xl overflow-hidden shadow-xs hover:border-primary/40 transition-colors ${bgClass}`}
     >
       <div className="aspect-[3/4] bg-bg-main flex flex-col items-center justify-center gap-2 p-4 text-center">
         <span className="material-symbols-outlined text-[36px] text-text-secondary/60">description</span>
@@ -131,61 +132,59 @@ export default function TemplateGalleryPage() {
       navigate(`/resume-studio/${newResume.id}`);
     } catch (err) {
       console.error('Failed to create resume with template', err);
-      setError(err.message || 'Could not start resume with this template. Please try again.');
+      if (err.status === 401 || err.message?.toLowerCase().includes('session') || err.message?.toLowerCase().includes('authenticated')) {
+        setError('Your session has expired. Redirecting to login...');
+        setTimeout(() => navigate('/login'), 1500);
+      } else {
+        setError(err.message || 'Could not start resume with this template. Please try again.');
+      }
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto pb-12 animate-in fade-in duration-300">
+    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 pb-12 pt-4 sm:pt-6 animate-in fade-in duration-300">
       {/* Header Section */}
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs relative overflow-hidden">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-2xl space-y-2 relative z-10">
-          <div className="flex items-center gap-1.5 text-primary select-none">
-            <span
-              className="material-symbols-outlined text-[18px]"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              auto_awesome
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider">
-              Resume Templates
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border/60">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
             Choose Your Resume Style
           </h1>
-
-          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-            Pick a design that fits your career. You can switch templates anytime in the Studio without losing your resume content or section layout.
+          <p className="text-xs text-text-secondary mt-0.5">
+            Switch templates anytime in the Studio without losing content.
           </p>
         </div>
 
-        {/* Filter Pills */}
-        <div className="mt-6 pt-5 border-t border-border flex items-center gap-2 flex-wrap relative z-10">
-          <span className="text-xs font-semibold text-text-secondary mr-1">Style:</span>
-          {[
-            { id: 'all', label: 'All Styles' },
-            { id: 'classic', label: 'Classic' },
-            { id: 'modern', label: 'Modern' },
-            { id: 'minimal', label: 'Minimal' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveFilter(tab.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeFilter === tab.id
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'bg-bg-main hover:bg-card border border-border text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Actions & Filters */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1.5 bg-bg-main p-1 rounded-xl border border-border">
+            {[
+              { id: 'all', label: 'All Styles' },
+              { id: 'classic', label: 'Classic' },
+              { id: 'modern', label: 'Modern' },
+              { id: 'minimal', label: 'Minimal' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs transition-all ${activeFilter === tab.id
+                  ? 'bg-card text-primary font-bold shadow-xs border border-border/50'
+                  : 'text-text-secondary hover:text-text-primary font-medium'
+                  }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="text-xs font-semibold text-primary hover:text-primary-hover flex items-center gap-1.5 transition-colors bg-primary/10 hover:bg-primary/15 px-3 py-2 rounded-xl border border-primary/20"
+          >
+            <span className="material-symbols-outlined text-[16px]">add</span>
+            Add style
+          </button>
         </div>
       </div>
 
@@ -193,14 +192,15 @@ export default function TemplateGalleryPage() {
 
       {/* Built-in Templates Gallery Grid */}
       <motion.div
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 items-stretch"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-stretch"
         variants={staggerContainer}
         initial="hidden"
         animate="show"
       >
-        {filteredTemplates.map((template) => (
+        {filteredTemplates.map((template, index) => (
           <TemplateCard
             key={template.id}
+            index={index}
             template={template}
             previewResume={previewResumes[template.id]}
             onPreview={(tpl) => setPreviewTemplate(tpl)}
@@ -253,9 +253,10 @@ export default function TemplateGalleryPage() {
             initial="hidden"
             animate="show"
           >
-            {importedTemplates.map((item) => (
+            {importedTemplates.map((item, index) => (
               <ImportedTemplateCard
                 key={item.id}
+                index={index}
                 template={item}
                 onDelete={handleDeleteImported}
                 isDeleting={deletingId === item.id}

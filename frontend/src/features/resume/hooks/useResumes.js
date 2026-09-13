@@ -133,7 +133,10 @@ export function useResumes() {
      * @param {string} id
      */
     const deleteResume = useCallback(async (id) => {
-        await resumeApi.removeResume(id);
+        const success = await resumeApi.removeResume(id);
+        if (success === false) {
+            throw new Error('Failed to delete resume from server.');
+        }
         sharedResumes = sharedResumes.filter((r) => r.id !== id);
         notifySubscribers();
     }, []);

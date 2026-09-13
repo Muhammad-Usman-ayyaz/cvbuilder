@@ -91,8 +91,12 @@ export async function fetchApi(endpoint, options = {}) {
             }
 
             if (!response.ok) {
+                if (response.status === 401) {
+                    localStorage.removeItem('access_token');
+                }
                 const error = new Error((data && data.error) || response.statusText || 'An error occurred');
                 if (data && data.code) error.code = data.code;
+                error.status = response.status;
                 throw error;
             }
 
