@@ -30,16 +30,18 @@ function atsScoreVariant(score) {
  *   onDelete: (id: string) => void,
  * }} props
  */
-export default function ResumeCard({ resume, atsScore, onOpen, onDuplicate, onDelete }) {
+export default function ResumeCard({ index = 0, resume, atsScore, onOpen, onDuplicate, onDelete }) {
     const templateMeta = getTemplateMeta(resume.templateId);
     const [previewRef, previewScale] = useFitScale(A4_WIDTH);
+
+    const bgClass = index % 2 === 0 ? 'bg-card' : 'bg-primary/5';
 
     return (
         <motion.div
             layout
             variants={fadeSlideUp}
             exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2, ease: 'easeIn' } }}
-            className="group border border-border rounded-lg bg-card overflow-hidden hover:border-primary/40 hover:shadow-sm transition-all">
+            className={`group border border-border rounded-lg overflow-hidden hover:border-primary/40 hover:shadow-sm transition-all ${bgClass}`}>
             {/* Live preview strip — a true miniature of the resume itself,
                 rendered via ResumeCanvas and scaled to exactly fill this
                 card's width so it reads like a thumbnail image. */}
@@ -84,30 +86,39 @@ export default function ResumeCard({ resume, atsScore, onOpen, onDuplicate, onDe
                     <span className="text-xs text-text-secondary">{formatUpdatedAt(resume.updatedAt)}</span>
                 </div>
 
-                <div className="flex items-center gap-1 pt-2 border-t border-border">
+                <div className="grid grid-cols-3 gap-1 pt-2 border-t border-border">
                     <button
                         type="button"
-                        onClick={() => onOpen(resume.id)}
-                        className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-xs font-medium text-text-secondary hover:text-primary hover:bg-soft-primary transition-colors"
+                        title="Edit"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onOpen(resume.id);
+                        }}
+                        className="flex items-center justify-center py-1.5 rounded-md text-text-secondary hover:text-primary hover:bg-soft-primary transition-colors"
                     >
-                        <span className="material-symbols-outlined text-[16px]">edit</span>
-                        Edit
+                        <span className="material-symbols-outlined text-[18px]">edit</span>
                     </button>
                     <button
                         type="button"
-                        onClick={() => onDuplicate(resume.id)}
-                        aria-label="Duplicate resume"
-                        className="p-1.5 rounded-md text-text-secondary hover:text-primary hover:bg-soft-primary transition-colors"
+                        title="Duplicate"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDuplicate(resume.id);
+                        }}
+                        className="flex items-center justify-center py-1.5 rounded-md text-text-secondary hover:text-primary hover:bg-soft-primary transition-colors"
                     >
-                        <span className="material-symbols-outlined text-[16px]">content_copy</span>
+                        <span className="material-symbols-outlined text-[18px]">content_copy</span>
                     </button>
                     <button
                         type="button"
-                        onClick={() => onDelete(resume.id)}
-                        aria-label="Delete resume"
-                        className="p-1.5 rounded-md text-text-secondary hover:text-error hover:bg-error/10 transition-colors"
+                        title="Delete"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDelete(resume.id);
+                        }}
+                        className="flex items-center justify-center py-1.5 rounded-md text-text-secondary hover:text-error hover:bg-error/10 transition-colors"
                     >
-                        <span className="material-symbols-outlined text-[16px]">delete_outline</span>
+                        <span className="material-symbols-outlined text-[18px]">delete_outline</span>
                     </button>
                 </div>
             </div>

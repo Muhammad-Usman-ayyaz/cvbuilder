@@ -12,9 +12,9 @@ export default function Sidebar({ isOpen, onClose }) {
       title: 'WORKSPACE',
       items: [
         { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', badge: null },
-        { path: '/profile', label: 'Master Profile', icon: 'person', badge: null },
         { path: '/my-resumes', label: 'My Resumes', icon: 'description', badge: null },
         { path: '/templates', label: 'Templates', icon: 'style', badge: null },
+        { path: '/profile', label: 'Master Profile', icon: 'person', badge: null }
       ]
     },
     {
