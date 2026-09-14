@@ -18,6 +18,7 @@ import { checkAts, getAtsHistory, getAtsHistoryItem, getAtsServiceStatus, getImp
 import AtsResults from '../components/AtsResults';
 import AtsHistoryPanel from '../components/AtsHistoryPanel';
 import { fadeSlideUp, fadeSlideDown } from '../../../lib/motion';
+import { exportAtsReportAsPdf } from '../utils/exportAtsPdf';
 
 // Two real phases happen server-side for an uploaded CV: a fast local text
 // extraction, then a slower Gemini structured-extraction call — but it's
@@ -105,6 +106,10 @@ export default function ATSCheckerPage() {
   const [tempSavedResumeId, setTempSavedResumeId] = useState(null);
   const [isSavingTempResume, setIsSavingTempResume] = useState(false);
   const [tempSaveError, setTempSaveError] = useState('');
+
+  // PDF download state — no API calls, no quota usage.
+  const [isPdfGenerating, setIsPdfGenerating] = useState(false);
+  const [pdfError, setPdfError] = useState('');
 
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
@@ -307,6 +312,20 @@ export default function ATSCheckerPage() {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    if (!result) return;
+    setIsPdfGenerating(true);
+    setPdfError('');
+    try {
+      await exportAtsReportAsPdf(result, selectedResumeTitle);
+    } catch (err) {
+      console.error('ATS PDF generation error:', err);
+      setPdfError('Unable to generate the PDF report. Please try again.');
+    } finally {
+      setIsPdfGenerating(false);
+    }
+  };
+
   const handleSelectHistory = async (id) => {
     setError('');
     try {
@@ -397,11 +416,41 @@ export default function ATSCheckerPage() {
                     )}
                   </p>
                 </div>
-                <Button onClick={handleCheckAgain} variant="secondary" size="md">
-                  <span className="material-symbols-outlined text-base mr-1.5">refresh</span>
-                  Check Again
-                </Button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    onClick={handleDownloadPdf}
+                    variant="outline"
+                    size="md"
+                    disabled={isPdfGenerating}
+                    isLoading={isPdfGenerating}
+                    id="ats-download-pdf-btn"
+                  >
+                    {!isPdfGenerating && (
+                      <span className="material-symbols-outlined text-base mr-1.5">download</span>
+                    )}
+                    {isPdfGenerating ? 'Generating PDF…' : 'Download PDF Report'}
+                  </Button>
+                  <Button onClick={handleCheckAgain} variant="secondary" size="md">
+                    <span className="material-symbols-outlined text-base mr-1.5">refresh</span>
+                    Check Again
+                  </Button>
+                </div>
               </div>
+
+              {pdfError && (
+                <div className="flex items-center gap-2 px-1">
+                  <span className="material-symbols-outlined text-error text-[16px]">error</span>
+                  <p className="text-sm text-error">{pdfError}</p>
+                  <button
+                    type="button"
+                    onClick={() => setPdfError('')}
+                    className="ml-auto text-xs text-text-secondary hover:text-error"
+                    aria-label="Dismiss error"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">close</span>
+                  </button>
+                </div>
+              )}
 
               {resultIsTemporary && (
                 <Card>
