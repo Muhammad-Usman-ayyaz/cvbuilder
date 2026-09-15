@@ -111,27 +111,31 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/ats', atsRoutes);
 app.use('/api/templates', templateRoutes);
 
-const server = app.listen(PORT, () => {
-    console.log(`🚀 Local Backend listening on http://localhost:${PORT}`);
-    console.log(`🔒 CORS allowing frontend on ${FRONTEND_URL}`);
+if (!process.env.VERCEL) {
+    const server = app.listen(PORT, () => {
+        console.log(`🚀 Local Backend listening on http://localhost:${PORT}`);
+        console.log(`🔒 CORS allowing frontend on ${FRONTEND_URL}`);
 
-    // Not a hard dependency check (the backend still starts fine without
-    // it) — just a visible startup signal so a down ATS microservice
-    // doesn't stay silently unnoticed until someone hits the feature.
-    checkAtsServiceHealth().then((available) => {
-        if (available) {
-            console.log('✅ ATS analysis service (Python) is reachable');
+        // Not a hard dependency check (the backend still starts fine without
+        // it) — just a visible startup signal so a down ATS microservice
+        // doesn't stay silently unnoticed until someone hits the feature.
+        checkAtsServiceHealth().then((available) => {
+            if (available) {
+                console.log('✅ ATS analysis service (Python) is reachable');
+            } else {
+                console.warn('⚠️  ATS analysis service (Python) is NOT reachable — ATS checks will fail until it is started (see ats-service/)');
+            }
+        });
+    });
+
+    server.on('error', (error) => {
+        if (error.code === 'EADDRINUSE') {
+            console.error(`❌ Port ${PORT} is already in use. Kill the process using port ${PORT} or stop the other terminal instance.`);
+            process.exit(1);
         } else {
-            console.warn('⚠️  ATS analysis service (Python) is NOT reachable — ATS checks will fail until it is started (see ats-service/)');
+            console.error('❌ Server error:', error);
         }
     });
-});
+}
 
-server.on('error', (error) => {
-    if (error.code === 'EADDRINUSE') {
-        console.error(`❌ Port ${PORT} is already in use. Kill the process using port ${PORT} or stop the other terminal instance.`);
-        process.exit(1);
-    } else {
-        console.error('❌ Server error:', error);
-    }
-});
+export default app;
